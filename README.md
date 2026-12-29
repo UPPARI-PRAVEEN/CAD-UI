@@ -28,7 +28,9 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cd ..
-python -m uvicorn backend.app.main:app --reload
+Copy-Item .env.example .env
+# Set GROQ_API_KEY in .env to a newly rotated Groq key before generating designs.
+python -m uvicorn backend.app.main:app --reload --env-file .env
 ```
 
 The API is available at `http://localhost:8000`. Interactive API documentation is at `http://localhost:8000/docs`.
@@ -62,6 +64,8 @@ The first deployment of a new Vercel project may become its production deploymen
 ## API
 
 - `GET /api/health` — health check.
-- `POST /api/design/generate` — validates site/project fields and returns site dimensions, building dimensions, room rectangles, and openings used by both visualizations.
+- `POST /api/design/generate` — validates site/project fields, asks the configured Groq model for room rectangles and facade openings, validates the returned geometry, and returns it with site/building dimensions for both visualizations.
 
-The SVG plan uses the returned site and room dimensions. The Three.js elevation uses the same building footprint, room layout, floor count, and height values. The model supports orbit and zoom controls.
+Configure `LLM_PROVIDER`, `MODEL`, `GROQ_BASE_URL`, and `GROQ_API_KEY` from `.env.example`. The API returns `503` if the provider credentials are not configured, and `502` if the provider fails or returns invalid geometry. No static layout fallback is used.
+
+If an API key was shared in chat, rotate/revoke it before use. For Vercel, add the newly rotated `GROQ_API_KEY` as a project environment variable in the Vercel dashboard (do not commit it), and add/update `LLM_PROVIDER`, `MODEL`, and `GROQ_BASE_URL` as needed, then redeploy. The SVG plan and Three.js elevation consume the same validated, model-generated geometry. This is a conceptual prototype, not a construction-ready architectural drawing.

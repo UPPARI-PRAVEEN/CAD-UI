@@ -5,6 +5,8 @@ frontend/node_modules/
 frontend/dist/
 frontend/.env
 frontend/.env.local
+.env
+.env.local
 .vercel/
 *.py[cod]
 .vercel

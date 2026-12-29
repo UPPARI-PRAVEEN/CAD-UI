@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SiteDesignRequest(BaseModel):
@@ -15,21 +15,32 @@ class SiteDesignRequest(BaseModel):
 
 
 class Room(BaseModel):
-    id: str
-    name: str
-    kind: str
-    x: float
-    y: float
-    width: float
-    length: float
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=60)
+    kind: Literal["living", "kitchen", "bedroom", "bathroom", "hall"]
+    x: float = Field(ge=0)
+    y: float = Field(ge=0)
+    width: float = Field(gt=0)
+    length: float = Field(gt=0)
 
 
 class Opening(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     kind: Literal["door", "window"]
     wall: Literal["north", "south", "east", "west"]
-    offset: float
-    width: float
-    room_id: str | None = None
+    offset: float = Field(ge=0)
+    width: float = Field(gt=0)
+    room_id: str | None = Field(max_length=40)
+
+
+class GeneratedLayout(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rooms: list[Room]
+    openings: list[Opening]
 
 
 class FloorPlan(BaseModel):
